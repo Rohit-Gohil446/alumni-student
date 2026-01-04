@@ -4,6 +4,8 @@
 
 // 🔥 BVM Alumni Portal - Complete Firebase Logic (Compat SDK)
 // STEP 1: Replace firebaseConfig with YOUR credentials from Firebase Console
+let chatUsersUnsubscribe = null;
+let activeChatRef = null;
 
 const firebaseConfig = {
    apiKey: "AIzaSyDRPotcu3E1MZ7-PdkwHqqmD0Qr_tMeXFs",
@@ -177,6 +179,11 @@ async function logoutUser() {
   currentRole = null;
   document.getElementById('authSection').classList.remove('hidden');
   document.getElementById('mainContent').classList.add('hidden');
+  if (activeChatRef) {
+  activeChatRef.off();
+  activeChatRef = null;
+}
+
 }
 
 // Auth State Listener
@@ -285,10 +292,7 @@ function updateSidebar() {
     addMenuItem('👑 Admin', 'adminView');
   }
 
-  // Load chat recipients list (students see alumni, alumni see students)
-  if (currentRole === 'student' || currentRole === 'alumni') {
-    loadChatAlumni();
-  }
+  
 }
 
 function showView(viewId) {
@@ -639,95 +643,107 @@ async function loadChatMessages() {
   if (!currentChatWith || !currentUser) {
     const messagesEl = document.getElementById('chatMessages');
     if (messagesEl) {
-      messagesEl.innerHTML = '<p style="text-align:center; color:#999; padding:20px;">Select a recipient to start chatting</p>';
+      messagesEl.innerHTML =
+        '<p style="text-align:center; color:#999; padding:20px;">Select a recipient to start chatting</p>';
     }
     return;
   }
 
-  // Pathing based on mode
-  const chatPath = (currentChatMode === 'private') 
-    ? `messages/private/${[currentUser.uid, currentChatWith.id].sort().join('_')}`
-    : `messages/public/global_group`;
+  // Determine chat path
+  const chatPath =
+    currentChatMode === 'private'
+      ? `messages/private/${[currentUser.uid, currentChatWith.id].sort().join('_')}`
+      : `messages/public/global_group`;
 
   const messagesEl = document.getElementById('chatMessages');
   if (!messagesEl) return;
-  
-  // Clear existing messages and show loading
-  messagesEl.innerHTML = '<p style="text-align:center; color:#999; padding:20px;">Loading messages...</p>';
-  
-  // Remove existing listeners to prevent duplicates
-  rtdb.ref(chatPath).off();
 
-  // Load existing messages first
+  // 🔥 DETACH PREVIOUS LISTENER (CRITICAL FIX)
+  if (activeChatRef) {
+    activeChatRef.off();
+    activeChatRef = null;
+  }
+
+  // 🔥 CREATE NEW REF AND STORE IT
+  activeChatRef = rtdb.ref(chatPath);
+
+  // Clear UI and show loading
+  messagesEl.innerHTML =
+    '<p style="text-align:center; color:#999; padding:20px;">Loading messages...</p>';
+
   try {
-    const snapshot = await rtdb.ref(chatPath).limitToLast(50).once('value');
-    messagesEl.innerHTML = ''; // Clear loading message
-    
+    // 🔹 Load existing messages ONCE
+    const snapshot = await activeChatRef.limitToLast(50).once('value');
+    messagesEl.innerHTML = '';
+
     if (snapshot.exists()) {
       const messages = [];
-      snapshot.forEach((childSnap) => {
-        messages.push({ key: childSnap.key, ...childSnap.val() });
-      });
-      
-      // Sort by time
-      messages.sort((a, b) => (a.time || 0) - (b.time || 0));
-      
-      // Display existing messages
-      messages.forEach(msg => {
-        const div = document.createElement('div');
-        div.className = msg.senderId === currentUser.uid ? 'msg-sent' : 'msg-received';
-        
-        // Group mode adds a sender name label (clean the name to remove role suffixes)
-        const cleanSenderName = cleanUserName(msg.senderName || 'Unknown');
-        const senderLabel = (currentChatMode === 'group' && msg.senderId !== currentUser.uid) 
-          ? `<span class="msg-sender-name">${cleanSenderName}</span>` 
-          : '';
 
-        div.innerHTML = `
-          ${senderLabel}
-          <p>${msg.text || ''}</p>
-          <span class="msg-time">${msg.time ? new Date(msg.time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : ''}</span>
-        `;
-        messagesEl.appendChild(div);
+      snapshot.forEach(child => {
+        messages.push({ key: child.key, ...child.val() });
       });
-      
+
+      // Sort messages by timestamp
+      messages.sort((a, b) => (a.time || 0) - (b.time || 0));
+
+      messages.forEach(msg => {
+        renderMessage(msg, messagesEl);
+      });
+
       messagesEl.scrollTop = messagesEl.scrollHeight;
     } else {
-      messagesEl.innerHTML = '<p style="text-align:center; color:#999; padding:20px;">No messages yet. Start the conversation!</p>';
+      messagesEl.innerHTML =
+        '<p style="text-align:center; color:#999; padding:20px;">No messages yet. Start the conversation!</p>';
     }
   } catch (error) {
     console.error('Error loading messages:', error);
-    messagesEl.innerHTML = `<p style="text-align:center; color:red; padding:20px;">Error loading messages: ${error.message}</p>`;
+    messagesEl.innerHTML =
+      `<p style="text-align:center; color:red; padding:20px;">${error.message}</p>`;
   }
 
-  // Set up listener for new messages
-  rtdb.ref(chatPath).limitToLast(50).on('child_added', (snap) => {
-    // Check if message already exists (to avoid duplicates from initial load)
-    const existingMsg = messagesEl.querySelector(`[data-msg-key="${snap.key}"]`);
-    if (existingMsg) return;
-    
-    const msg = snap.val();
-    if (!msg) return;
-    
-    const div = document.createElement('div');
-    div.className = msg.senderId === currentUser.uid ? 'msg-sent' : 'msg-received';
-    div.setAttribute('data-msg-key', snap.key);
-    
-    // Group mode adds a sender name label (clean the name to remove role suffixes)
-    const cleanSenderName = cleanUserName(msg.senderName || 'Unknown');
-    const senderLabel = (currentChatMode === 'group' && msg.senderId !== currentUser.uid) 
-      ? `<span class="msg-sender-name">${cleanSenderName}</span>` 
-      : '';
+  // 🔥 ATTACH REAL-TIME LISTENER (ONLY ONCE)
+  activeChatRef.limitToLast(50).on('child_added', snap => {
+    const messagesEl = document.getElementById('chatMessages');
+    if (!messagesEl) return;
 
-    div.innerHTML = `
-      ${senderLabel}
-      <p>${msg.text || ''}</p>
-      <span class="msg-time">${msg.time ? new Date(msg.time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : ''}</span>
-    `;
-    messagesEl.appendChild(div);
+    // Prevent duplicates
+    if (messagesEl.querySelector(`[data-msg-key="${snap.key}"]`)) return;
+
+    const msg = { key: snap.key, ...snap.val() };
+    renderMessage(msg, messagesEl);
     messagesEl.scrollTop = messagesEl.scrollHeight;
   });
 }
+function renderMessage(msg, messagesEl) {
+  const div = document.createElement('div');
+  div.className =
+    msg.senderId === currentUser.uid ? 'msg-sent' : 'msg-received';
+
+  div.setAttribute('data-msg-key', msg.key);
+
+  const cleanSenderName = cleanUserName(msg.senderName || 'Unknown');
+
+  const senderLabel =
+    currentChatMode === 'group' && msg.senderId !== currentUser.uid
+      ? `<span class="msg-sender-name">${cleanSenderName}</span>`
+      : '';
+
+  div.innerHTML = `
+    ${senderLabel}
+    <p>${msg.text || ''}</p>
+    <span class="msg-time">
+      ${msg.time
+        ? new Date(msg.time).toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit'
+          })
+        : ''}
+    </span>
+  `;
+
+  messagesEl.appendChild(div);
+}
+
 
 // Send message function
 async function sendMessage() {
@@ -784,81 +800,57 @@ function cleanUserName(name) {
 // Load chat recipients list (students see alumni, alumni see students)
 async function loadChatAlumni() {
   const select = document.getElementById('chatSelect');
-  if (!select) return; // Safety check - chatSelect might not exist for all roles
-  
-  if (!currentUser || !currentRole) return; // Need user and role info
-  
-  const currentValue = select.value; // Preserve current selection
-  
-  // Determine what to load based on current user's role
-  let targetRole, placeholderText, errorText;
-  if (currentRole === 'student') {
-    // Students see alumni
-    targetRole = 'alumni';
-    placeholderText = 'Select Alumni...';
-    errorText = 'Error loading alumni';
-  } else if (currentRole === 'alumni') {
-    // Alumni see students
-    targetRole = 'student';
-    placeholderText = 'Select Student...';
-    errorText = 'Error loading students';
-  } else {
-    // Admin or other roles - don't load anything
-    select.innerHTML = '<option value="">No chat available</option>';
-    return;
+  if (!select) return;
+
+  // 🔥 STOP previous listener
+  if (chatUsersUnsubscribe) {
+    chatUsersUnsubscribe();
+    chatUsersUnsubscribe = null;
   }
-  
-  select.innerHTML = `<option value="">${placeholderText}</option>`;
-  
-  try {
-    let query = db.collection('users').where('role', '==', targetRole);
-    
-    // For alumni, we also need verified status
-    if (targetRole === 'alumni') {
-      query = query.where('verified', '==', true);
-    }
-    
-    const snapshot = await query.get();
+
+  // 🔥 CLEAR dropdown fully
+  select.innerHTML = '';
+
+  const defaultOption = document.createElement('option');
+  defaultOption.value = '';
+  defaultOption.textContent =
+    currentRole === 'student'
+      ? 'Select Alumni...'
+      : 'Select Student...';
+
+  select.appendChild(defaultOption);
+
+  // 🔐 STRICT role-based query
+  let query;
+
+  if (currentRole === 'student') {
+    query = db.collection('users')
+      .where('role', '==', 'alumni')
+      .where('verified', '==', true);
+  } else if (currentRole === 'alumni') {
+    query = db.collection('users')
+      .where('role', '==', 'student');
+  } else {
+    return; // admin shouldn't load chat list
+  }
+
+  // 🔥 SINGLE snapshot listener
+  chatUsersUnsubscribe = query.onSnapshot(snapshot => {
+    select.innerHTML = '';
+    select.appendChild(defaultOption);
 
     snapshot.forEach(doc => {
-      const opt = document.createElement('option');
-      opt.value = doc.id;
-      // Clean the name to remove any role suffixes
-      const cleanName = cleanUserName(doc.data().name);
-      opt.textContent = cleanName;
-      // Don't show current user in the list
-      if (doc.id !== currentUser.uid) {
-        select.appendChild(opt);
-      }
+      if (doc.id === currentUser.uid) return;
+
+      const user = doc.data();
+
+      const option = document.createElement('option');
+      option.value = doc.id;
+      option.textContent = cleanUserName(user.name);
+
+      select.appendChild(option);
     });
-
-    // Restore previous selection if it still exists
-    if (currentValue && Array.from(select.options).some(opt => opt.value === currentValue)) {
-      select.value = currentValue;
-    }
-
-    // Remove old listener and add new one (using a flag to prevent duplicates)
-    if (!select.dataset.listenerAttached) {
-      select.addEventListener('change', () => {
-        if (select.value) {
-          const selectedOption = select.options[select.selectedIndex];
-          if (selectedOption) {
-            startChat(select.value, selectedOption.textContent);
-          }
-        } else {
-          currentChatWith = null;
-          const messagesEl = document.getElementById('chatMessages');
-          if (messagesEl) {
-            messagesEl.innerHTML = '<p style="text-align:center; color:#999; padding:20px;">Select a recipient to start chatting</p>';
-          }
-        }
-      });
-      select.dataset.listenerAttached = 'true';
-    }
-  } catch (error) {
-    console.error(`Error loading chat ${targetRole}:`, error);
-    select.innerHTML = `<option value="">${errorText}</option>`;
-  }
+  });
 }
 
 // ==========================================
