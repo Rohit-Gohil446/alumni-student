@@ -1378,33 +1378,25 @@ function setupPresence() {
 const GEMINI_API_KEY = "AIzaSyDyV5ItA23lqOVNISKz-9AvTQv3xA1abqE";
 
 async function sendAIMessage() {
-  if (currentRole !== "student") return;
-
   const input = document.getElementById("aiUserInput");
   const chatBox = document.getElementById("aiChatMessages");
   const userText = input.value.trim();
   if (!userText) return;
 
-  // show user message
   chatBox.innerHTML += `<div class="msg-sent"><p>${userText}</p></div>`;
   input.value = "";
 
-  // typing indicator
-  const typing = document.createElement("div");
-  typing.className = "msg-received";
-  typing.innerHTML = "<p>AI is thinking...</p>";
-  chatBox.appendChild(typing);
-
   try {
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`,
+      "https://generativeai.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=" + GEMINI_API_KEY,
       {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json"
+        },
         body: JSON.stringify({
           contents: [
             {
-              role: "user",
               parts: [{ text: userText }]
             }
           ]
@@ -1413,24 +1405,33 @@ async function sendAIMessage() {
     );
 
     const data = await res.json();
-    console.log("Gemini response:", data); // 👈 debug
+    console.log("Gemini response:", data);
 
-    typing.remove();
+    const reply =
+      data?.candidates?.[0]?.content?.parts?.[0]?.text ||
+      "No response from AI.";
 
-    const aiReply =
-      data?.candidates?.[0]?.content?.parts
-        ?.map(p => p.text)
-        .join(" ")
-      || "No response from AI.";
-
-    chatBox.innerHTML += `<div class="msg-received"><p>${aiReply}</p></div>`;
+    chatBox.innerHTML += `<div class="msg-received"><p>${reply}</p></div>`;
     chatBox.scrollTop = chatBox.scrollHeight;
 
   } catch (err) {
-    console.error("Gemini error:", err);
-    typing.innerHTML = "<p style='color:red;'>AI failed</p>";
-  }
+  console.error(err);
+  chatBox.innerHTML += `
+    <div class="msg-received">
+      <p>🤖 AI chatbot is currently under development. Please check back soon.</p>
+    </div>
+  `;
 }
+
+
+
+}
+
+
+
+
+
+
 
 
 
