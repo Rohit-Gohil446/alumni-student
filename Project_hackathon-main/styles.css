@@ -612,3 +612,11 @@ textarea.form-input { min-height: 120px; resize: vertical; }
   .header { flex-direction: column; gap: 1rem; text-align: center; }
   .main-content { padding: 1rem; }
 }
+/* FIX: Sent message text color */
+.msg-sent {
+  color: #ffffff; /* white text */
+}
+
+.msg-sent p {
+  color: #ffffff; /* ensure paragraph text is white */
+}
