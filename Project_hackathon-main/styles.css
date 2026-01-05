@@ -2,7 +2,7 @@
   /* --- COLOR PALETTE (Modern & Vibrant) --- */
   --primary: #3b82f6;          /* Royal Blue */
   --primary-hover: #2563eb;    /* Deep Blue */
-  --secondary: #eff6ff;        /* Very Light Blue (for active states) */
+  --secondary: #eff6ff;        /* Very Light Blue */
   --accent: #0ea5e9;           /* Sky Blue */
   
   --success: #10b981;          /* Emerald Green */
@@ -10,25 +10,23 @@
   --danger: #ef4444;           /* Red */
   
   /* --- BACKGROUNDS --- */
-  --bg-body: #f1f5f9;          /* Fallback light gray */
-  --bg-surface: rgba(255, 255, 255, 0.85); /* Semi-transparent white */
-  --bg-glass: rgba(255, 255, 255, 0.7);    /* Heavier glass effect */
+  --bg-body: #f1f5f9;          
+  --bg-surface: rgba(255, 255, 255, 0.85); 
+  --bg-glass: rgba(255, 255, 255, 0.7);    
   
   /* --- TEXT --- */
-  --text-main: #1e293b;        /* Dark Slate */
-  --text-muted: #64748b;       /* Muted Slate */
+  --text-main: #1e293b;        
+  --text-muted: #64748b;       
   
   --border: rgba(226, 232, 240, 0.8);
   
-  /* --- SHAPES --- */
+  /* --- SHAPES & SHADOWS --- */
   --radius-sm: 8px;
   --radius-md: 16px;
   --radius-lg: 24px;
-  
-  /* --- SHADOWS (Softer & Colored) --- */
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
-  --shadow-float: 0 10px 15px -3px rgba(59, 130, 246, 0.1), 0 4px 6px -2px rgba(59, 130, 246, 0.05);
+  --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  --shadow-float: 0 10px 15px -3px rgba(59, 130, 246, 0.1);
   
   --font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
@@ -46,14 +44,14 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   
-  /* ✨ NEW VISUAL BACKGROUND ✨ */
+  /* Dashboard Background (Gradient) */
   background-color: #f0f9ff;
   background-image: 
     radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.1) 0px, transparent 50%),
     radial-gradient(at 100% 0%, rgba(14, 165, 233, 0.1) 0px, transparent 50%),
     radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.05) 0px, transparent 50%),
     radial-gradient(at 0% 100%, rgba(244, 63, 94, 0.05) 0px, transparent 50%);
-  background-attachment: fixed; /* Background stays still when scrolling */
+  background-attachment: fixed;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -68,14 +66,148 @@ a {
   transition: color 0.2s;
 }
 
-/* ==================== LAYOUT ==================== */
+/* ==================== AUTH SECTION (RESTORED TO ORIGINAL) ==================== */
+/* This section matches your original styles.css exactly */
+
+.auth-section {
+  min-height: 100vh;
+  background-image: url("BVM.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+/* Dark overlay for readability */
+.auth-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 0;
+}
+
+.auth-card {
+  position: relative;
+  z-index: 1;
+  width: 380px;
+  padding: 2rem;
+  border-radius: 20px;
+
+  /* Original Glass effect */
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.35);
+  color: #fff;
+}
+
+.glass-strip {
+  width: 80px;
+  height: 6px;
+  margin: 0 auto 12px auto;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 4px 12px rgba(255, 255, 255, 0.25);
+}
+
+/* Specific inputs for Auth Card */
+.auth-card input,
+.auth-card select {
+  width: 100%;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  outline: none;
+  color: #fff;
+  backdrop-filter: blur(8px);
+  font-family: inherit;
+}
+
+.auth-card input::placeholder {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.auth-card select option {
+  background: #333; /* Dark background for dropdown options so they are readable */
+  color: white;
+}
+
+/* Specific button style for Auth Card */
+.auth-card .btn {
+  width: 100%;
+  padding: 12px;
+  border-radius: 14px;
+  border: none;
+  cursor: pointer;
+  background: linear-gradient(135deg, #5f9cff, #3b82f6);
+  color: white;
+  font-weight: 600;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+  margin-top: 10px;
+}
+
+.auth-card .btn:hover {
+  transform: translateY(-2px);
+}
+
+.auth-card h2,
+.auth-title {
+  text-align: center;
+  color: #ffffff;
+  font-size: 1.9rem;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+
+.auth-subtitle {
+  text-align: center;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.95rem;
+  margin-bottom: 1.5rem;
+}
+
+.auth-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.auth-tab {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.8);
+  transition: all 0.2s;
+}
+
+.auth-tab.active {
+  background: #3b82f6;
+  color: white;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+/* ==================== DASHBOARD & LAYOUT ==================== */
 .app-container {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
 }
 
-/* Header (Glassmorphism) */
+/* Header */
 .header {
   background: var(--bg-glass);
   backdrop-filter: blur(12px);
@@ -96,7 +228,6 @@ a {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  text-shadow: 0 2px 10px rgba(59, 130, 246, 0.1);
 }
 
 .nav {
@@ -116,109 +247,7 @@ a {
   border-radius: var(--radius-sm);
 }
 
-/* ==================== AUTH SCREEN ==================== */
-.auth-section {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-image: url('BVM.jpg'); /* Your image */
-  background-size: cover;
-  background-position: center;
-  position: relative;
-}
-
-.auth-section::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  /* Darker, rich gradient overlay */
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.8), rgba(30, 58, 138, 0.7));
-  backdrop-filter: blur(5px);
-  z-index: 0;
-}
-
-.auth-card {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  max-width: 420px;
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  padding: 2.5rem;
-  border-radius: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 20px 40px rgba(0,0,0,0.4);
-  color: white;
-}
-
-.glass-strip {
-  width: 60px;
-  height: 6px;
-  background: rgba(255,255,255,0.3);
-  margin: 0 auto 1.5rem;
-  border-radius: 100px;
-}
-
-.auth-title {
-  text-align: center;
-  font-size: 2rem;
-  margin-bottom: 0.25rem;
-  color: white;
-  text-shadow: 0 2px 4px rgba(0,0,0,0.2);
-}
-
-.auth-subtitle {
-  text-align: center;
-  color: rgba(255, 255, 255, 0.85);
-  margin-bottom: 2rem;
-}
-
-/* Auth Tabs */
-.auth-tabs {
-  display: flex;
-  background: rgba(0, 0, 0, 0.4);
-  padding: 4px;
-  border-radius: var(--radius-md);
-  margin-bottom: 1.5rem;
-}
-
-.auth-tab {
-  flex: 1;
-  background: transparent;
-  border: none;
-  color: rgba(255, 255, 255, 0.7);
-  padding: 10px;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  font-weight: 600;
-  transition: all 0.3s ease;
-}
-
-.auth-tab.active {
-  background: var(--primary);
-  color: white;
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
-}
-
-/* Auth Inputs */
-.auth-card .form-input, 
-.auth-card select {
-  background: rgba(255, 255, 255, 0.15);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: white;
-  margin-bottom: 1rem;
-}
-.auth-card .form-input::placeholder { color: rgba(255, 255, 255, 0.7); }
-.auth-card .form-input:focus {
-  background: rgba(255, 255, 255, 0.25);
-  border-color: rgba(255, 255, 255, 0.6);
-  outline: none;
-}
-.auth-card select option { background: #1e293b; color: white; }
-
-/* ==================== DASHBOARD GRID ==================== */
+/* ==================== MAIN CONTENT ==================== */
 .main-content {
   flex: 1;
   padding: 2rem;
@@ -235,7 +264,7 @@ a {
   align-items: start;
 }
 
-/* ==================== SIDEBAR (Floating Glass) ==================== */
+/* ==================== SIDEBAR ==================== */
 .sidebar {
   background: var(--bg-surface);
   padding: 1.5rem;
@@ -279,12 +308,11 @@ a {
   transform: translateX(4px);
 }
 
-/* ==================== CARDS (Soft Lift) ==================== */
+/* ==================== GENERAL UI CARDS ==================== */
 .view-page h2 {
   font-size: 2rem;
   margin-bottom: 1.5rem;
   color: var(--text-main);
-  letter-spacing: -0.5px;
 }
 
 .card {
@@ -298,7 +326,6 @@ a {
   backdrop-filter: blur(5px);
 }
 
-/* Hover effect creates a "lift" */
 .card:hover {
   transform: translateY(-4px);
   box-shadow: var(--shadow-float);
@@ -316,19 +343,19 @@ a {
   font-size: 1rem;
 }
 
-/* Feed items accent */
 #feedContainer .card {
   border-left: 4px solid var(--primary);
 }
 
-/* ==================== FORMS ==================== */
-.form-input, .form-control, select {
+/* ==================== INTERNAL APP FORMS ==================== */
+/* (Not Auth Forms) */
+.form-input, .form-control, select:not(.auth-card select) {
   width: 100%;
   padding: 0.85rem 1.25rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   font-size: 0.95rem;
-  background: #ffffff; /* Solid white for inputs */
+  background: #ffffff;
   font-family: inherit;
   transition: all 0.2s;
   margin-bottom: 1rem;
@@ -351,7 +378,8 @@ textarea.form-input { min-height: 120px; resize: vertical; }
   color: var(--text-main);
 }
 
-/* ==================== BUTTONS ==================== */
+/* ==================== INTERNAL BUTTONS ==================== */
+/* (Not Auth Buttons) */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -429,7 +457,6 @@ textarea.form-input { min-height: 120px; resize: vertical; }
 
 .chat-box {
   background-color: #f8fafc;
-  /* Subtle pattern for chat area */
   background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
   background-size: 24px 24px;
   height: 500px;
@@ -465,7 +492,6 @@ textarea.form-input { min-height: 120px; resize: vertical; }
   border-bottom-left-radius: 4px;
 }
 
-/* Chat text visibility fixes */
 .msg-sender-name {
   display: block;
   font-size: 0.75rem;
@@ -568,9 +594,7 @@ textarea.form-input { min-height: 120px; resize: vertical; }
     white-space: nowrap;
     border-radius: var(--radius-md);
   }
-  
   .sidebar h3 { display: none; }
-  
   .sidebar-item {
     width: auto;
     margin: 0;
@@ -580,7 +604,6 @@ textarea.form-input { min-height: 120px; resize: vertical; }
     border: 1px solid var(--border);
     box-shadow: var(--shadow-sm);
   }
-  
   .chat-box { height: 65vh; }
   .msg-sent, .msg-received { max-width: 90%; }
 }
@@ -588,6 +611,4 @@ textarea.form-input { min-height: 120px; resize: vertical; }
 @media (max-width: 480px) {
   .header { flex-direction: column; gap: 1rem; text-align: center; }
   .main-content { padding: 1rem; }
-  .auth-card { padding: 1.5rem; }
-  .auth-title { font-size: 1.75rem; }
 }
